@@ -39,6 +39,10 @@ data class Settings(
     val compassEnabled: Boolean,
     val compassReadout: Boolean,
     val gForceEnabled: Boolean,
+    /** 離開 App 時顯示背景小視窗。 */
+    val floatingWindow: Boolean,
+    /** 小視窗邊長佔螢幕短邊的比例。 */
+    val floatingSize: Float,
     /** 磁偏角（度，東偏為正）。 */
     val declinationDeg: Double,
     val showPanel: Boolean,
@@ -69,6 +73,13 @@ object Keys {
     const val COMPASS_ENABLED = "compass_enabled"
     const val COMPASS_READOUT = "compass_readout"
     const val G_FORCE = "g_force_enabled"
+    const val FLOATING_WINDOW = "floating_window"
+    const val FLOATING_SIZE = "floating_size"
+    const val OVERLAY_PERMISSION = "overlay_permission"
+    // 內部資料
+    const val OVERLAY_ASKED = "overlay_asked"
+    const val FLOAT_X = "float_x"
+    const val FLOAT_Y = "float_y"
     const val DECLINATION = "magnetic_declination"
     const val SHOW_PANEL = "show_panel"
 
@@ -130,6 +141,12 @@ class SettingsStore(context: Context) {
         compassEnabled = prefs.getBoolean(Keys.COMPASS_ENABLED, true),
         compassReadout = prefs.getBoolean(Keys.COMPASS_READOUT, true),
         gForceEnabled = prefs.getBoolean(Keys.G_FORCE, true),
+        floatingWindow = prefs.getBoolean(Keys.FLOATING_WINDOW, true),
+        floatingSize = when (str(Keys.FLOATING_SIZE, "medium")) {
+            "small" -> 0.34f
+            "large" -> 0.60f
+            else -> 0.45f
+        },
         declinationDeg = num(Keys.DECLINATION, 0.0).coerceIn(-180.0, 180.0),
         showPanel = prefs.getBoolean(Keys.SHOW_PANEL, true),
     )
@@ -141,6 +158,12 @@ class SettingsStore(context: Context) {
     fun putString(key: String, value: String) {
         prefs.edit().putString(key, value).apply()
     }
+
+    fun putInt(key: String, value: Int) {
+        prefs.edit().putInt(key, value).apply()
+    }
+
+    fun getInt(key: String, def: Int): Int = int(key, def)
 
     fun loadCalibration(): MountCalibration? =
         MountCalibration.deserialize(prefs.getString(Keys.MOUNT_CALIBRATION, null))

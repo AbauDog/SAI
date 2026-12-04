@@ -53,6 +53,17 @@
         <item>high</item>
     </string-array>
 
+    <string-array name="floating_size_entries">
+        <item>小</item>
+        <item>中</item>
+        <item>大</item>
+    </string-array>
+    <string-array name="floating_size_values">
+        <item>small</item>
+        <item>medium</item>
+        <item>large</item>
+    </string-array>
+
     <string-array name="source_entries">
         <item>自動</item>
         <item>系統融合（陀螺儀＋加速度計）</item>

@@ -8,6 +8,7 @@ import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
@@ -54,6 +55,19 @@ class AttitudeView @JvmOverloads constructor(
 
     var listener: Listener? = null
     var engine: AttitudeEngine? = null
+
+    /**
+     * 精簡模式（背景小視窗）：只畫姿態儀，不畫羅盤與開關，背景透明；觸控由外層視窗處理。
+     */
+    var compact = false
+        set(value) {
+            field = value
+            if (value) {
+                compassEnabled = false
+                showPanel = false
+            }
+            relayout()
+        }
 
     // ---- 羅盤與開關面板 ----
     var compassEnabled = true
@@ -297,6 +311,11 @@ class AttitudeView @JvmOverloads constructor(
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
+        if (compact) {
+            setupInstrument(w / 2f, h / 2f, min(w, h))
+            invalidate()
+            return
+        }
         val switches = PanelSwitch.values()
         val half = switches.size / 2
         if (h >= w) {
@@ -435,8 +454,7 @@ class AttitudeView @JvmOverloads constructor(
         caseRect.set(caseLeft, caseTop, caseLeft + side, caseTop + side)
         val size = ceil(side).toInt().coerceAtLeast(1)
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        c.drawColor(Color.BLACK)
+        val c = Canvas(bmp)                 // 圓角外透明（小視窗時看得到後面的畫面）
         c.translate(-caseLeft, -caseTop)
 
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -490,7 +508,7 @@ class AttitudeView @JvmOverloads constructor(
         updateAttitude(now, dt)
         updatePaletteColors(now)
 
-        canvas.drawColor(Color.BLACK)
+        if (compact) canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR) else canvas.drawColor(Color.BLACK)
         canvas.save()
         if (pixelShift) applyPixelShift(canvas)
 
@@ -539,6 +557,7 @@ class AttitudeView @JvmOverloads constructor(
 
         canvas.drawCircle(cx, cy, r, glassPaint)
         canvas.drawCircle(cx, cy, r, rimPaint)          // 蓋住 clipPath 鋸齒
+        if (gForceEnabled) drawGForceOutside(canvas)
 
         // ---- 固定元件 ----
         if (rollScaleStyle == RollScaleStyle.CASE) {
@@ -574,7 +593,11 @@ class AttitudeView @JvmOverloads constructor(
 
         if (superDimAlpha > 0f) {
             dimPaint.alpha = (superDimAlpha * 255).toInt()
-            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), dimPaint)
+            if (compact) {
+                canvas.drawRoundRect(caseRect, 0.06f * s, 0.06f * s, dimPaint)
+            } else {
+                canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), dimPaint)
+            }
         }
 
         if (showFps) drawFps(canvas, now, System.nanoTime() - t0)
@@ -619,24 +642,45 @@ class AttitudeView @JvmOverloads constructor(
         gUp += (g.up - gUp) * a
     }
 
+    /** 本格離心力圓圈的位置與大小（窗內、窗外兩次繪製共用）。 */
+    private var gDrawX = 0f
+    private var gDrawY = 0f
+    private var gDrawRad = 0f
+    private var gDrawOk = false
+
     /**
-     * 離心力圓圈：1 G 位移 1.0R（限 0.8R）；前後每 1 G 大小 ±160%（限制在 0.4–2.0 倍）。
+     * 離心力圓圈（窗內部分，刻度下層）：1 G 位移 1.5R，圓心最遠到外殼邊緣；
+     * 前後每 1 G 大小 ±240%（限制在 0.4–2.0 倍）。
      * 顏色依總 G 值從淡灰漸變到亮綠（[G_FULL_BRIGHT] 以上全亮）；不畫邊線。
      */
     private fun drawGForce(canvas: Canvas) {
         val base = G_RING_BASE * r
         canvas.drawCircle(cx, cy, base, gRefPaint)             // 0 G 參考（虛線）
-        if (!gValid || !gHas) return
+        gDrawOk = gValid && gHas
+        if (!gDrawOk) return
         val magG = kotlin.math.sqrt(gRight * gRight + gForward * gForward + gUp * gUp) / G_STD
         val t = (magG / G_FULL_BRIGHT).toFloat().coerceIn(0f, 1f)
         gRingPaint.color = Palettes.lerpColor(gRingIdle, gRingFull, t)
         val k = G_MOVE_PER_G * r / G_STD
-        val limit = 0.8f * r
-        val dx = (-gRight * k).toFloat().coerceIn(-limit, limit)
-        val dy = (gUp * k).toFloat().coerceIn(-limit, limit)
+        val limit = caseRect.width() / 2f                     // 外殼邊緣
+        gDrawX = cx + (-gRight * k).toFloat().coerceIn(-limit, limit)
+        gDrawY = cy + (gUp * k).toFloat().coerceIn(-limit, limit)
         val scale = (1.0 + gForward / G_STD * G_SIZE_PER_G).toFloat().coerceIn(0.4f, 2.0f)
-        val rad = base * scale
-        canvas.drawCircle(cx + dx, cy + dy, rad, gRingPaint)
+        gDrawRad = base * scale
+        canvas.drawCircle(gDrawX, gDrawY, gDrawRad, gRingPaint)
+    }
+
+    /** 離心力圓圈滑出圓窗的部分：畫在外殼上（裁在外殼範圍內、圓窗以外）。 */
+    @Suppress("DEPRECATION")
+    private fun drawGForceOutside(canvas: Canvas) {
+        if (!gDrawOk) return
+        if (hypot(gDrawX - cx, gDrawY - cy) + gDrawRad <= r) return   // 整圈都在窗內
+        canvas.save()
+        canvas.clipRect(caseRect)
+        if (android.os.Build.VERSION.SDK_INT >= 26) canvas.clipOutPath(windowPath)
+        else canvas.clipPath(windowPath, android.graphics.Region.Op.DIFFERENCE)
+        canvas.drawCircle(gDrawX, gDrawY, gDrawRad, gRingPaint)
+        canvas.restore()
     }
 
     private fun updateHeading(now: Long, dt: Double) {
@@ -896,9 +940,9 @@ class AttitudeView @JvmOverloads constructor(
         /** 0 G 時圓圈半徑（R 的倍數）。 */
         private const val G_RING_BASE = 0.30f
         /** 每 1 G 位移（R 的倍數）。 */
-        private const val G_MOVE_PER_G = 1.0f
+        private const val G_MOVE_PER_G = 1.5f
         /** 每 1 G（前後）大小變化倍率。 */
-        private const val G_SIZE_PER_G = 1.6
+        private const val G_SIZE_PER_G = 2.4
         /** 達到全亮的總 G 值。 */
         private const val G_FULL_BRIGHT = 0.8
         private const val HEADING_STALE_NANOS = 1_000_000_000L

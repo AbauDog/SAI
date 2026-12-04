@@ -36,6 +36,15 @@ class SettingsActivity : AppCompatActivity() {
 
     class SettingsFragment : PreferenceFragmentCompat() {
 
+        override fun onResume() {
+            super.onResume()
+            // 從系統設定頁回來時更新授權狀態
+            findPreference<Preference>(Keys.OVERLAY_PERMISSION)?.summary = getString(
+                if (FloatingInstrumentService.canDrawOverlays(requireContext())) R.string.overlay_granted
+                else R.string.overlay_not_granted
+            )
+        }
+
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.preferences, rootKey)
             val ctx = requireContext()
@@ -43,6 +52,10 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<Preference>(Keys.CLEAR_CALIBRATION)?.setOnPreferenceClickListener {
                 SettingsStore(ctx).clearCalibration()
                 Toast.makeText(ctx, R.string.calibration_cleared, Toast.LENGTH_SHORT).show()
+                true
+            }
+            findPreference<Preference>(Keys.OVERLAY_PERMISSION)?.setOnPreferenceClickListener {
+                FloatingInstrumentService.openOverlaySettings(ctx)
                 true
             }
             findPreference<Preference>(Keys.DIAGNOSTICS)?.setOnPreferenceClickListener {

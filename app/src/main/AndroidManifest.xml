@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 背景小視窗：顯示在其他應用程式上層＋前景服務（Android 9 起背景 App 收不到連續型感測器） -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- 沒有陀螺儀、光線感應器也能安裝，只是功能降級 -->
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="true" />
@@ -33,6 +38,15 @@
             android:exported="false"
             android:label="@string/settings_title"
             android:parentActivityName=".MainActivity" />
+
+        <service
+            android:name=".FloatingInstrumentService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="在其他應用程式上層顯示即時姿態儀小視窗，需要持續讀取動作感測器" />
+        </service>
 
         <activity
             android:name=".DiagnosticsActivity"

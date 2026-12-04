@@ -22,5 +22,19 @@
     <string name="source_fallback">指定的姿態來源這支手機沒有，改用：%1$s</string>
     <string name="no_attitude_sensor">這支手機沒有可用的姿態感測器，改用演示模式</string>
 
+    <string name="floating_channel">背景小視窗</string>
+    <string name="floating_notif_title">模擬姿態儀小視窗運作中</string>
+    <string name="floating_notif_text">點這裡回到 App；拖曳小視窗可移動，長按小視窗可關閉</string>
+    <string name="floating_close">關閉小視窗</string>
+    <string name="floating_closed">已關閉小視窗</string>
+    <string name="floating_failed">無法顯示小視窗：請在手機設定允許本 App「顯示在其他應用程式上層」（部分手機稱為「懸浮窗」）</string>
+    <string name="overlay_title">背景小視窗</string>
+    <string name="overlay_message">離開 App 時，可以在其他 App 上層顯示縮小的姿態儀（例如邊開導航邊看）。\n\n需要允許「顯示在其他應用程式上層」權限。要現在設定嗎？\n\n之後也可以在設定頁開關此功能。</string>
+    <string name="overlay_go">前往設定</string>
+    <string name="overlay_later">以後再說</string>
+    <string name="overlay_old_android">這個 Android 版本安裝時已授權；若小視窗沒出現，請在手機的安全中心或權限管理允許「懸浮窗」</string>
+    <string name="overlay_granted">已授權</string>
+    <string name="overlay_not_granted">尚未授權，點這裡前往設定</string>
+
     <string name="about_summary">原創的模擬姿態儀。僅供娛樂、教學與模擬，不可作為飛航或行車導航依據。版本 %1$s</string>
 </resources>

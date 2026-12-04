@@ -73,6 +73,26 @@
             android:title="顯示常用開關" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="背景小視窗">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="floating_window"
+            android:summary="按 Home 或切到其他 App 時，在上層顯示縮小的姿態儀；拖曳移動、點一下回 App、長按關閉"
+            android:title="離開時顯示小視窗" />
+        <ListPreference
+            android:defaultValue="medium"
+            android:dependency="floating_window"
+            android:entries="@array/floating_size_entries"
+            android:entryValues="@array/floating_size_values"
+            android:key="floating_size"
+            android:title="小視窗大小"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:dependency="floating_window"
+            android:key="overlay_permission"
+            android:title="顯示在其他應用程式上層" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="羅盤">
         <SwitchPreferenceCompat
             android:defaultValue="true"
