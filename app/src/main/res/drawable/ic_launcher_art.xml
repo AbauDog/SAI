@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  App 圖示：依儀表畫面的比例繪製（docs/04_儀表繪製規格.md）。
+  48×48 座標：S = 48、中心 (24,24)、窗半徑 R = 0.425S = 20.4、每度俯仰 R/25 = 0.816。
+  圖示太小，省略數字與讀數框；線條加粗以便辨識。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- 儀表殼（邊長 0.98S、圓角 0.06S） -->
+    <path
+        android:fillColor="#2E3239"
+        android:strokeColor="#4A505A"
+        android:strokeWidth="0.3"
+        android:pathData="M3.36,0.48h41.28a2.88,2.88 0 0,1 2.88,2.88v41.28a2.88,2.88 0 0,1 -2.88,2.88h-41.28a2.88,2.88 0 0,1 -2.88,-2.88v-41.28a2.88,2.88 0 0,1 2.88,-2.88z" />
+
+    <!-- 四角螺絲 -->
+    <path
+        android:fillColor="#8A8F98"
+        android:strokeColor="#222222"
+        android:strokeWidth="0.25"
+        android:pathData="M2.4,3.6a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0z M43.2,3.6a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0z M2.4,44.4a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0z M43.2,44.4a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0z" />
+    <path
+        android:strokeColor="#333333"
+        android:strokeWidth="0.35"
+        android:pathData="M3.0,3.0L4.2,4.2 M43.8,3.0L45.0,4.2 M3.0,43.8L4.2,45.0 M43.8,43.8L45.0,45.0" />
+
+    <!-- 圓窗外框（1.053R） -->
+    <path
+        android:fillColor="#0C0D10"
+        android:pathData="M2.52,24a21.48,21.48 0 1,0 42.96,0a21.48,21.48 0 1,0 -42.96,0z" />
+
+    <!-- 圓窗內容 -->
+    <group>
+        <clip-path android:pathData="M3.6,24a20.4,20.4 0 1,0 40.8,0a20.4,20.4 0 1,0 -40.8,0z" />
+
+        <!-- 天空（上深下淺）、地面（上淺下深） -->
+        <path android:fillColor="#2A6CC4" android:pathData="M0,0h48v24h-48z" />
+        <path android:fillColor="#4C93E0" android:pathData="M0,13h48v11h-48z" />
+        <path android:fillColor="#6FB2EE" android:pathData="M0,19.5h48v4.5h-48z" />
+        <path android:fillColor="#B06A2C" android:pathData="M0,24h48v6h-48z" />
+        <path android:fillColor="#93531F" android:pathData="M0,30h48v8h-48z" />
+        <path android:fillColor="#764218" android:pathData="M0,38h48v10h-48z" />
+
+        <!-- 地平線 -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="0.6"
+            android:pathData="M0,24H48" />
+
+        <!-- 俯仰梯：±10°（長）、±5°（中） -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="0.5"
+            android:pathData="M15.84,15.84H32.16 M15.84,32.16H32.16 M19.92,19.92H28.08 M19.92,28.08H28.08" />
+
+        <!-- 滾轉刻度：0（空心大三角）、±10/20（短）、±30/60（長）、±45（小三角） -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="0.35"
+            android:pathData="M22.92,3.72L25.08,3.72L24,5.52z" />
+        <group android:pivotX="24" android:pivotY="24" android:rotation="10">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="0.6" android:pathData="M24,3.4V4.82" />
+        </group>
+        <group android:pivotX="24" android:pivotY="24" android:rotation="-10">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="0.6" android:pathData="M24,3.4V4.82" />
+        </group>
+        <group android:pivotX="24" android:pivotY="24" android:rotation="20">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="0.6" android:pathData="M24,3.4V4.82" />
+        </group>
+        <group android:pivotX="24" android:pivotY="24" android:rotation="-20">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="0.6" android:pathData="M24,3.4V4.82" />
+        </group>
+        <group android:pivotX="24" android:pivotY="24" android:rotation="30">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="0.7" android:pathData="M24,3.4V5.84" />
+        </group>
+        <group android:pivotX="24" android:pivotY="24" android:rotation="-30">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="0.7" android:pathData="M24,3.4V5.84" />
+        </group>
+        <group android:pivotX="24" android:pivotY="24" android:rotation="60">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="0.7" android:pathData="M24,3.4V5.84" />
+        </group>
+        <group android:pivotX="24" android:pivotY="24" android:rotation="-60">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="0.7" android:pathData="M24,3.4V5.84" />
+        </group>
+        <group android:pivotX="24" android:pivotY="24" android:rotation="45">
+            <path android:fillColor="#FFFFFF" android:pathData="M23.3,3.6L24.7,3.6L24,4.93z" />
+        </group>
+        <group android:pivotX="24" android:pivotY="24" android:rotation="-45">
+            <path android:fillColor="#FFFFFF" android:pathData="M23.3,3.6L24.7,3.6L24,4.93z" />
+        </group>
+
+        <!-- 玻璃陰影（窗緣變暗） -->
+        <path
+            android:strokeAlpha="0.35"
+            android:strokeColor="#000000"
+            android:strokeWidth="1.6"
+            android:pathData="M4.4,24a19.6,19.6 0 1,0 39.2,0a19.6,19.6 0 1,0 -39.2,0z" />
+    </group>
+
+    <!-- 窗緣 -->
+    <path
+        android:strokeColor="#0C0D10"
+        android:strokeWidth="0.3"
+        android:pathData="M3.6,24a20.4,20.4 0 1,0 40.8,0a20.4,20.4 0 1,0 -40.8,0z" />
+
+    <!-- 固定滾轉指標 -->
+    <path
+        android:fillColor="#FFC400"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="0.25"
+        android:pathData="M24,5.76L22.92,7.56L25.08,7.56z" />
+
+    <!-- 飛機符號：深色描邊＋黃色 -->
+    <path
+        android:strokeColor="#1A1A1A"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5"
+        android:pathData="M12.84,24H20.33L21.96,25.67 M35.16,24H27.67L26.04,25.67" />
+    <path
+        android:strokeColor="#FFC400"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="0.9"
+        android:pathData="M12.84,24H20.33L21.96,25.67 M35.16,24H27.67L26.04,25.67" />
+    <path
+        android:fillColor="#FFC400"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="0.3"
+        android:pathData="M23.3,24a0.7,0.7 0 1,0 1.4,0a0.7,0.7 0 1,0 -1.4,0z" />
+</vector>

@@ -3,5 +3,5 @@
     <color name="sai_primary">#2B2F36</color>
     <color name="sai_primary_dark">#15171B</color>
     <color name="sai_accent">#FFC400</color>
-    <color name="ic_launcher_bg">#2A2E35</color>
+    <color name="ic_launcher_bg">#000000</color>
 </resources>

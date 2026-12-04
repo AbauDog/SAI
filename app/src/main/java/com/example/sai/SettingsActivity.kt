@@ -12,6 +12,7 @@ import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
+import com.example.sai.sensor.HeadingSource
 import com.example.sai.sensor.LightSource
 import com.example.sai.settings.Keys
 import com.example.sai.settings.SettingsStore
@@ -51,10 +52,18 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<Preference>(Keys.ABOUT)?.summary =
                 getString(R.string.about_summary, BuildConfigCompat.versionName(ctx))
 
-            for (key in listOf(Keys.NIGHT_THRESHOLD, Keys.DAY_THRESHOLD, Keys.MAHONY_KP, Keys.MAHONY_KI)) {
+            for (key in listOf(Keys.NIGHT_THRESHOLD, Keys.DAY_THRESHOLD, Keys.MAHONY_KP, Keys.MAHONY_KI, Keys.DECLINATION)) {
                 findPreference<EditTextPreference>(key)?.setOnBindEditTextListener {
-                    it.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                    it.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or
+                        InputType.TYPE_NUMBER_FLAG_SIGNED
                     it.setSelection(it.text.length)
+                }
+            }
+
+            if (!HeadingSource(ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager).available) {
+                findPreference<SwitchPreferenceCompat>(Keys.COMPASS_ENABLED)?.apply {
+                    isEnabled = false
+                    summary = "這支手機沒有磁力計，無法顯示羅盤"
                 }
             }
 

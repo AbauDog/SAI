@@ -36,6 +36,12 @@ data class Settings(
     val fps30: Boolean,
     val showFps: Boolean,
     val pixelShift: Boolean,
+    val compassEnabled: Boolean,
+    val compassReadout: Boolean,
+    val gForceEnabled: Boolean,
+    /** 磁偏角（度，東偏為正）。 */
+    val declinationDeg: Double,
+    val showPanel: Boolean,
 )
 
 object Keys {
@@ -60,6 +66,11 @@ object Keys {
     const val FPS30 = "fps30"
     const val SHOW_FPS = "show_fps"
     const val PIXEL_SHIFT = "pixel_shift"
+    const val COMPASS_ENABLED = "compass_enabled"
+    const val COMPASS_READOUT = "compass_readout"
+    const val G_FORCE = "g_force_enabled"
+    const val DECLINATION = "magnetic_declination"
+    const val SHOW_PANEL = "show_panel"
 
     const val CLEAR_CALIBRATION = "clear_calibration"
     const val DIAGNOSTICS = "diagnostics"
@@ -116,7 +127,20 @@ class SettingsStore(context: Context) {
         fps30 = prefs.getBoolean(Keys.FPS30, false),
         showFps = prefs.getBoolean(Keys.SHOW_FPS, false),
         pixelShift = prefs.getBoolean(Keys.PIXEL_SHIFT, false),
+        compassEnabled = prefs.getBoolean(Keys.COMPASS_ENABLED, true),
+        compassReadout = prefs.getBoolean(Keys.COMPASS_READOUT, true),
+        gForceEnabled = prefs.getBoolean(Keys.G_FORCE, true),
+        declinationDeg = num(Keys.DECLINATION, 0.0).coerceIn(-180.0, 180.0),
+        showPanel = prefs.getBoolean(Keys.SHOW_PANEL, true),
     )
+
+    fun putBoolean(key: String, value: Boolean) {
+        prefs.edit().putBoolean(key, value).apply()
+    }
+
+    fun putString(key: String, value: String) {
+        prefs.edit().putString(key, value).apply()
+    }
 
     fun loadCalibration(): MountCalibration? =
         MountCalibration.deserialize(prefs.getString(Keys.MOUNT_CALIBRATION, null))

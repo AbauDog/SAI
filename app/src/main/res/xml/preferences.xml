@@ -56,6 +56,40 @@
             android:key="show_readout"
             android:summary="儀表上點兩下也可切換"
             android:title="顯示數字讀數" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="g_force_enabled"
+            android:summary="儀表中央的空心圓：往乘客被甩的方向移動（左右、上下），加速變大、煞車變小；常用開關「離心力」也可切換"
+            android:title="顯示離心力" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="fps30"
+            android:summary="畫面更新降為每秒 30 張，較省電、較不發熱；姿態計算不受影響"
+            android:title="省電（30 FPS）" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="show_panel"
+            android:summary="儀表上下（橫式時左右）的快捷開關；關閉後點一下儀表會出現設定齒輪"
+            android:title="顯示常用開關" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="羅盤">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="compass_enabled"
+            android:summary="在儀表下方顯示航向刻度（0–360° 與八方位），需要磁力計；關閉時停止磁力計"
+            android:title="顯示羅盤刻度" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="compass_enabled"
+            android:key="compass_readout"
+            android:summary="刻度帶中央的度數與方位（例：241° 西南）；常用開關「羅盤」也可切換"
+            android:title="顯示羅盤讀數" />
+        <EditTextPreference
+            android:defaultValue="0"
+            android:key="magnetic_declination"
+            android:summary="0 = 顯示磁北；填入磁偏角改顯示真北（東偏為正，台灣約 -4）"
+            android:title="磁偏角（度）" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="亮度與夜間模式">
@@ -97,7 +131,7 @@
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="super_dim"
-            android:summary="夜間時再蓋一層半透明黑色（螢幕最低亮度仍太亮時）"
+            android:summary="整個畫面再蓋一層半透明黑色（螢幕最低亮度仍太亮時）"
             android:title="超暗模式" />
     </PreferenceCategory>
 
@@ -137,11 +171,6 @@
             android:key="mahony_ki"
             android:title="自建融合 Ki(積分增益)"
             app:useSimpleSummaryProvider="true" />
-        <SwitchPreferenceCompat
-            android:defaultValue="false"
-            android:key="fps30"
-            android:summary="畫面更新降為每秒 30 張"
-            android:title="省電 30 FPS(每秒影格數)" />
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="show_fps"

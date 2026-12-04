@@ -1,6 +1,7 @@
 package com.example.sai.attitude
 
 import com.example.sai.math.Quat
+import com.example.sai.math.Vec3
 import kotlin.math.exp
 
 /** 姿態來源種類。 */
@@ -26,6 +27,15 @@ class AttitudeSample(
     val source: SourceKind,
 )
 
+/** 一筆羅盤用的載具姿態（世界座標以磁北為準）。 */
+class HeadingSample(
+    /** 載具姿態（載具座標 → 世界座標，世界 Y 指磁北）。 */
+    val vehicle: Quat,
+    val receivedNanos: Long,
+    /** 磁力計精度（SensorManager.SENSOR_STATUS_*，0 不可靠 … 3 高）。 */
+    val magAccuracy: Int,
+)
+
 sealed class CalibrationResult {
     class Ok(val calibration: MountCalibration, val wasMoving: Boolean) : CalibrationResult()
     object ScreenRightNotHorizontal : CalibrationResult()
@@ -48,6 +58,11 @@ class AttitudeEngine {
 
     @Volatile
     var latest: AttitudeSample? = null
+        private set
+
+    /** 羅盤最新資料（羅盤關閉或沒有磁力計時為 null）。 */
+    @Volatile
+    var latestHeading: HeadingSample? = null
         private set
 
     /** 收到的樣本數（診斷頁算頻率用）。 */
@@ -94,6 +109,46 @@ class AttitudeEngine {
         }
         latest = AttitudeSample(vehicle, qn, receivedNanos, motion, accuracyLow, source)
         sampleCount++
+    }
+
+    /**
+     * 羅盤來源送來的手機姿態（世界座標以磁北為準）。套用同一個歸零安裝矩陣，
+     * 因為安裝矩陣只描述手機與載具的相對角度，與世界座標的水平方向無關。
+     */
+    fun onMagneticAttitude(q: Quat, receivedNanos: Long, magAccuracy: Int) {
+        val qn = q.normalized()
+        val cal = calibration
+        val vehicle = if (cal != null && cal.displayRotation == displayRotation) cal.vehicle(qn) else qn
+        latestHeading = HeadingSample(vehicle, receivedNanos, magAccuracy)
+    }
+
+    fun clearHeading() {
+        latestHeading = null
+    }
+
+    /** 離心力（載具線性加速度）最新資料。 */
+    @Volatile
+    var latestG: GForceSample? = null
+        private set
+
+    /**
+     * 加速度計讀值（手機座標，m/s²）。用目前姿態扣掉重力、套用歸零換到載具座標。
+     * 演示模式沒有真實姿態，不計算。
+     */
+    fun onAccelerometer(f: Vec3, receivedNanos: Long) {
+        val s = latest ?: return
+        if (s.source == SourceKind.DEMO) {
+            latestG = null
+            return
+        }
+        val cal = calibration
+        val c = if (cal != null && cal.displayRotation == displayRotation) cal.c else Quat.IDENTITY
+        val a = GForceSolver.vehicleLinearAccel(f, s.device, c)
+        latestG = GForceSample(a.x, a.y, a.z, receivedNanos)
+    }
+
+    fun clearG() {
+        latestG = null
     }
 
     fun calibrateNow(timeMs: Long): CalibrationResult {

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -20,6 +21,8 @@ import android.view.ViewConfiguration
 import com.example.sai.attitude.AttitudeAngles
 import com.example.sai.attitude.AttitudeEngine
 import com.example.sai.attitude.AttitudeSolver
+import com.example.sai.attitude.HeadingSmoother
+import com.example.sai.attitude.HeadingSolver
 import com.example.sai.attitude.QuatSmoother
 import com.example.sai.display.ReadoutFormat
 import com.example.sai.settings.RollScaleStyle
@@ -44,10 +47,65 @@ class AttitudeView @JvmOverloads constructor(
         fun onZeroRequested()
         fun onSingleTap()
         fun onDoubleTap()
+        fun onSwitch(sw: PanelSwitch)
+        /** 短按「歸零」開關：提示要長按。 */
+        fun onZeroHint()
     }
 
     var listener: Listener? = null
     var engine: AttitudeEngine? = null
+
+    // ---- 羅盤與開關面板 ----
+    var compassEnabled = true
+        set(value) {
+            if (field == value) return
+            field = value
+            headingSmoother.reset()
+            invalidate()
+        }
+    var showPanel = true
+        set(value) {
+            if (field == value) return
+            field = value
+            relayout()
+        }
+    /** 顯示羅盤中央讀數框（例：241° 西南）。 */
+    var compassReadout = true
+
+    /**
+     * 離心力圓圈：儀表中央的空心圓，往加速度的反方向移動（即乘客被甩的方向）；
+     * 左右、上下為位移，前後為大小（加速變大、煞車變小）。
+     */
+    var gForceEnabled = true
+        set(value) {
+            field = value
+            gValid = false
+            gHas = false
+        }
+    private var gRight = 0.0
+    private var gForward = 0.0
+    private var gUp = 0.0
+    private var gHas = false
+    private var gValid = false
+    private val gRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val gRefPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    /** 目前配色下的圓圈顏色：無離心力（淡灰）與全亮（亮藍）。 */
+    private var gRingIdle = 0
+    private var gRingFull = 0
+    /** 磁偏角（度，東偏為正）：真北航向 = 磁北航向 + 磁偏角。 */
+    var declinationDeg = 0.0
+
+    private val compass = CompassTapeRenderer()
+    private val panel = SwitchPanelRenderer()
+    private val panelColors = PanelColors()
+    private val headingSmoother = HeadingSmoother()
+    private var headingValid = false
+    private var headingNeedsCal = false
+
+    fun setSwitchState(sw: PanelSwitch, text: String, on: Boolean) {
+        panel.setState(sw, text, on)
+        invalidate()
+    }
 
     // ---- 設定 ----
     var rollScaleStyle = RollScaleStyle.SKY
@@ -163,6 +221,9 @@ class AttitudeView @JvmOverloads constructor(
     private var downX = 0f
     private var downY = 0f
     private var zeroFired = false
+    /** 這次觸控的目標：開關序號，或 [TOUCH_INSTRUMENT]。 */
+    private var touchTarget = TOUCH_INSTRUMENT
+    private var pressedSwitch = -1
     private val zeroRunnable = Runnable {
         pressActive = false
         zeroFired = true
@@ -178,8 +239,11 @@ class AttitudeView @JvmOverloads constructor(
             return true
         }
 
-        override fun onDoubleTap(e: MotionEvent): Boolean {
-            listener?.onDoubleTap()
+        override fun onDoubleTap(e: MotionEvent) = true
+
+        // 第二次放開手指才算點兩下；若這次按住觸發了長按歸零就不算
+        override fun onDoubleTapEvent(e: MotionEvent): Boolean {
+            if (e.actionMasked == MotionEvent.ACTION_UP && !zeroFired) listener?.onDoubleTap()
             return true
         }
     }).apply { setIsLongpressEnabled(false) }
@@ -220,10 +284,66 @@ class AttitudeView @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        if (w == 0 || h == 0) return
-        s = min(w, h).toFloat()
-        cx = w / 2f
-        cy = h / 2f
+        relayout()
+    }
+
+    /**
+     * 版面配置：
+     * - 直式：上排開關 → 羅盤刻度帶 → 姿態儀 → 下排開關。
+     * - 橫式：左欄開關｜羅盤刻度帶＋姿態儀｜右欄開關。
+     * 羅盤關閉時保留位置（開關不跳位）；開關面板關閉時不佔空間。
+     */
+    private fun relayout() {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        val switches = PanelSwitch.values()
+        val half = switches.size / 2
+        if (h >= w) {
+            val rowH = if (showPanel) 0.20f * w else 0f
+            val tapeH = 0.16f * w      // 羅盤關閉時也保留位置，開關才不會跳位
+            val gap = 0.02f * w
+            val gaps = gap * ((if (showPanel) 2 else 0) + 1)
+            val size = min(w, h - 2 * rowH - tapeH - gaps)
+            val total = 2 * rowH + size + tapeH + gaps
+            var y = (h - total) / 2f
+            if (showPanel) {
+                for (i in 0 until half) panel.layoutCell(i, w * i / half, y, w * (i + 1) / half, y + rowH)
+                y += rowH + gap
+            }
+            compass.layout(w / 2f - 0.49f * size, y, w / 2f + 0.49f * size, y + tapeH)
+            y += tapeH + gap
+            setupInstrument(w / 2f, y + size / 2f, size)
+            y += size
+            if (showPanel) {
+                y += gap
+                for (i in 0 until half) panel.layoutCell(half + i, w * i / half, y, w * (i + 1) / half, y + rowH)
+            }
+        } else {
+            val colW = if (showPanel) 0.15f * w else 0f
+            val tapeH = 0.15f * h
+            val gap = 0.02f * h
+            val size = min(w - 2 * colW, h - tapeH - gap)
+            val block = size + tapeH + gap
+            val y0 = (h - block) / 2f
+            compass.layout(w / 2f - 0.49f * size, y0, w / 2f + 0.49f * size, y0 + tapeH)
+            setupInstrument(w / 2f, y0 + tapeH + gap + size / 2f, size)
+            if (showPanel) {
+                val cellH = h / half
+                for (i in 0 until half) {
+                    panel.layoutCell(i, 0f, cellH * i, colW, cellH * (i + 1))
+                    panel.layoutCell(half + i, w - colW, cellH * i, w, cellH * (i + 1))
+                }
+            }
+        }
+        invalidate()
+    }
+
+    /** 以 (icx, icy) 為中心、邊長 size 的正方形配置姿態儀。 */
+    private fun setupInstrument(icx: Float, icy: Float, size: Float) {
+        s = size
+        cx = icx
+        cy = icy
         r = 0.425f * s
         updatePitchScale()
 
@@ -278,6 +398,9 @@ class AttitudeView @JvmOverloads constructor(
         flagTextPaint.textSize = 0.08f * r
         warnTextPaint.textSize = 0.08f * r
         progressPaint.strokeWidth = 0.025f * r
+        gRingPaint.strokeWidth = 0.018f * r
+        gRefPaint.strokeWidth = 0.008f * r
+        gRefPaint.pathEffect = DashPathEffect(floatArrayOf(0.03f * r, 0.03f * r), 0f)
         fpsPaint.textSize = 0.05f * s
 
         readoutRect.set(cx - 0.475f * r, cy + 0.635f * r, cx + 0.475f * r, cy + 0.805f * r)
@@ -381,14 +504,25 @@ class AttitudeView @JvmOverloads constructor(
         val pitch = dispPitch
         val roll = dispRoll
 
-        // ---- 圓窗內：天空／地面、俯仰梯、（樣式 B）滾轉刻度 ----
+        // ---- 圓窗內：天空／地面 → 離心力圓圈 → 地平線、俯仰梯、（樣式 B）滾轉刻度 ----
         canvas.save()
         canvas.clipPath(windowPath)
-        canvas.rotate(-roll, cx, cy)
 
         canvas.save()
+        canvas.rotate(-roll, cx, cy)
         canvas.translate(0f, pitch * ppd)
         drawSkyGround(canvas)
+        canvas.restore()
+
+        // 離心力圓圈在刻度下層（不隨姿態旋轉，以載具方向為準）
+        if (gForceEnabled) {
+            updateGForce(now, dt)
+            drawGForce(canvas)
+        }
+
+        canvas.rotate(-roll, cx, cy)
+        canvas.save()
+        canvas.translate(0f, pitch * ppd)
         canvas.drawLine(cx - big, cy, cx + big, cy, horizonPaint)
         canvas.restore()
 
@@ -422,7 +556,19 @@ class AttitudeView @JvmOverloads constructor(
 
         if (stale) drawOffFlag(canvas)
         if (showReadout) drawReadout(canvas, now)
-        if (pressActive) drawPressProgress(canvas, now)
+        if (pressActive && touchTarget == TOUCH_INSTRUMENT) drawPressProgress(canvas, now)
+
+        // ---- 羅盤刻度帶與開關面板 ----
+        if (compassEnabled) {
+            updateHeading(now, dt)
+            compass.draw(canvas, headingSmoother.headingDeg, headingValid, headingNeedsCal, compassReadout, panelColors)
+        }
+        if (showPanel) {
+            val zeroProgress = if (pressActive && touchTarget == PanelSwitch.ZERO.ordinal) {
+                ((now - pressStartNanos) / LONG_PRESS_NANOS.toFloat()).coerceIn(0f, 1f)
+            } else 0f
+            panel.draw(canvas, pressedSwitch, zeroProgress, panelColors)
+        }
 
         canvas.restore()
 
@@ -458,6 +604,53 @@ class AttitudeView @JvmOverloads constructor(
         }
     }
 
+    private fun updateGForce(now: Long, dt: Double) {
+        val g = engine?.latestG
+        gValid = g != null && now - g.receivedNanos <= STALE_NANOS
+        if (g == null || !gValid) return
+        if (!gHas || dt <= 0.0) {
+            gRight = g.right; gForward = g.forward; gUp = g.up
+            gHas = true
+            return
+        }
+        val a = 1.0 - kotlin.math.exp(-dt / G_TAU_SEC)
+        gRight += (g.right - gRight) * a
+        gForward += (g.forward - gForward) * a
+        gUp += (g.up - gUp) * a
+    }
+
+    /**
+     * 離心力圓圈：1 G 位移 1.0R（限 0.8R）；前後每 1 G 大小 ±160%（限制在 0.4–2.0 倍）。
+     * 顏色依總 G 值從淡灰漸變到亮綠（[G_FULL_BRIGHT] 以上全亮）；不畫邊線。
+     */
+    private fun drawGForce(canvas: Canvas) {
+        val base = G_RING_BASE * r
+        canvas.drawCircle(cx, cy, base, gRefPaint)             // 0 G 參考（虛線）
+        if (!gValid || !gHas) return
+        val magG = kotlin.math.sqrt(gRight * gRight + gForward * gForward + gUp * gUp) / G_STD
+        val t = (magG / G_FULL_BRIGHT).toFloat().coerceIn(0f, 1f)
+        gRingPaint.color = Palettes.lerpColor(gRingIdle, gRingFull, t)
+        val k = G_MOVE_PER_G * r / G_STD
+        val limit = 0.8f * r
+        val dx = (-gRight * k).toFloat().coerceIn(-limit, limit)
+        val dy = (gUp * k).toFloat().coerceIn(-limit, limit)
+        val scale = (1.0 + gForward / G_STD * G_SIZE_PER_G).toFloat().coerceIn(0.4f, 2.0f)
+        val rad = base * scale
+        canvas.drawCircle(cx + dx, cy + dy, rad, gRingPaint)
+    }
+
+    private fun updateHeading(now: Long, dt: Double) {
+        val h = engine?.latestHeading
+        headingValid = h != null && now - h.receivedNanos <= HEADING_STALE_NANOS
+        if (h != null && headingValid) {
+            val q = h.vehicle
+            val deg = HeadingSolver.headingDeg(q.w, q.x, q.y, q.z) + declinationDeg
+            headingSmoother.update(deg, dt, HEADING_TAU_SEC)
+            headingNeedsCal = h.magAccuracy <= MAG_ACCURACY_LOW
+        }
+        if (!headingSmoother.hasValue) headingValid = false
+    }
+
     private fun updatePaletteColors(now: Long) {
         if (palT < 1f) {
             palT = ((now - palStartNanos) / PALETTE_ANIM_NANOS.toFloat()).coerceIn(0f, 1f)
@@ -481,6 +674,19 @@ class AttitudeView @JvmOverloads constructor(
         dotStroke.color = outline
         readoutBgPaint.color = Palettes.lerpColor(fromPal.readoutBg, toPal.readoutBg, palT)
         readoutTextPaint.color = Palettes.lerpColor(fromPal.readoutText, toPal.readoutText, palT)
+
+        panelColors.line = line
+        panelColors.symbol = symbol
+        panelColors.outline = outline
+        panelColors.face = Palettes.lerpColor(fromPal.panelFace, toPal.panelFace, palT)
+        panelColors.border = Palettes.lerpColor(fromPal.panelBorder, toPal.panelBorder, palT)
+        panelColors.led = Palettes.lerpColor(fromPal.led, toPal.led, palT)
+        panelColors.offText = Palettes.lerpColor(fromPal.offText, toPal.offText, palT)
+        panelColors.north = Palettes.lerpColor(fromPal.north, toPal.north, palT)
+        panelColors.readoutBg = readoutBgPaint.color
+        gRingFull = Palettes.lerpColor(fromPal.gRing, toPal.gRing, palT)
+        gRingIdle = Palettes.lerpColor(fromPal.gRingIdle, toPal.gRingIdle, palT)
+        gRefPaint.color = (line and 0x00FFFFFF) or 0x80000000.toInt()
     }
 
     private fun drawSkyGround(canvas: Canvas) {
@@ -617,21 +823,44 @@ class AttitudeView @JvmOverloads constructor(
 
     // ================= 觸控 =================
 
+    /**
+     * 觸控分兩種：
+     * - 按到開關：放開時（手指仍在該開關上）觸發；「歸零」開關要長按 1 秒，短按只提示。
+     * - 其他地方（儀表本體）：長按 1 秒歸零、點一下、點兩下。
+     */
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 zeroFired = false
-                pressActive = true
                 pressStartNanos = SystemClock.elapsedRealtimeNanos()
                 downX = event.x
                 downY = event.y
-                postDelayed(zeroRunnable, LONG_PRESS_MS)
+                val hit = if (showPanel) panel.hit(event.x, event.y) else -1
+                touchTarget = if (hit >= 0) hit else TOUCH_INSTRUMENT
+                pressedSwitch = hit
+                if (hit < 0 || hit == PanelSwitch.ZERO.ordinal) {
+                    pressActive = true
+                    postDelayed(zeroRunnable, LONG_PRESS_MS)
+                }
             }
-            MotionEvent.ACTION_MOVE ->
+            MotionEvent.ACTION_MOVE -> {
                 if (pressActive && hypot(event.x - downX, event.y - downY) > touchSlop) cancelPress()
-            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> cancelPress()
+                if (touchTarget >= 0 && !panel.cells[touchTarget].contains(event.x, event.y)) pressedSwitch = -1
+            }
+            MotionEvent.ACTION_UP -> {
+                cancelPress()
+                if (touchTarget >= 0 && pressedSwitch == touchTarget && !zeroFired) {
+                    val sw = PanelSwitch.values()[touchTarget]
+                    if (sw == PanelSwitch.ZERO) listener?.onZeroHint() else listener?.onSwitch(sw)
+                }
+                pressedSwitch = -1
+            }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> {
+                cancelPress()
+                pressedSwitch = -1
+            }
         }
-        gesture.onTouchEvent(event)
+        if (touchTarget == TOUCH_INSTRUMENT) gesture.onTouchEvent(event)
         return true
     }
 
@@ -661,6 +890,21 @@ class AttitudeView @JvmOverloads constructor(
         private const val LONG_PRESS_MS = 1000L
         private const val LONG_PRESS_NANOS = LONG_PRESS_MS * 1_000_000L
         private const val FRAME_30FPS_MS = 33L
+        private const val TOUCH_INSTRUMENT = -1
+        private const val G_STD = 9.80665f
+        private const val G_TAU_SEC = 0.15
+        /** 0 G 時圓圈半徑（R 的倍數）。 */
+        private const val G_RING_BASE = 0.30f
+        /** 每 1 G 位移（R 的倍數）。 */
+        private const val G_MOVE_PER_G = 1.0f
+        /** 每 1 G（前後）大小變化倍率。 */
+        private const val G_SIZE_PER_G = 1.6
+        /** 達到全亮的總 G 值。 */
+        private const val G_FULL_BRIGHT = 0.8
+        private const val HEADING_STALE_NANOS = 1_000_000_000L
+        private const val HEADING_TAU_SEC = 0.25
+        /** SensorManager.SENSOR_STATUS_ACCURACY_LOW */
+        private const val MAG_ACCURACY_LOW = 1
 
         private fun stroke() = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private fun fill() = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }

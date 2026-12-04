@@ -15,7 +15,9 @@ import com.example.sai.attitude.AttitudeSolver
 import com.example.sai.display.BrightnessCurve
 import com.example.sai.display.DayNightStateMachine
 import com.example.sai.display.LightFilter
+import com.example.sai.attitude.HeadingSolver
 import com.example.sai.sensor.AttitudeSource
+import com.example.sai.sensor.HeadingSource
 import com.example.sai.sensor.LightSource
 import com.example.sai.sensor.SensorSelector
 import com.example.sai.settings.Settings
@@ -37,6 +39,7 @@ class DiagnosticsActivity : AppCompatActivity() {
     private var thread: HandlerThread? = null
     private var source: AttitudeSource? = null
     private var light: LightSource? = null
+    private var heading: HeadingSource? = null
     private val lightFilter = LightFilter()
     private val dayNight = DayNightStateMachine()
 
@@ -84,6 +87,7 @@ class DiagnosticsActivity : AppCompatActivity() {
         thread = t
         source = SensorSelector.create(sm, kind, settings).also { it.start(Handler(t.looper), engine) }
         light = LightSource(sm).also { it.start() }
+        heading = HeadingSource(sm).also { if (it.available) it.start(Handler(t.looper), engine) }
         lastCount = 0L
         lastCountMs = SystemClock.elapsedRealtime()
         handler.post(tick)
@@ -94,6 +98,7 @@ class DiagnosticsActivity : AppCompatActivity() {
         handler.removeCallbacks(tick)
         source?.stop(); source = null
         light?.stop(); light = null
+        heading?.stop(); heading = null
         thread?.quitSafely(); thread = null
     }
 
@@ -133,6 +138,30 @@ class DiagnosticsActivity : AppCompatActivity() {
                 .append("，方向 ").append(cal.displayRotation * 90).append("°，")
                 .append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.TAIWAN).format(Date(cal.timeMs)))
                 .append('\n')
+        }
+
+        val hs = heading
+        sb.append("羅盤來源：").append(
+            when (hs?.mode) {
+                HeadingSource.Mode.ROTATION_VECTOR -> "系統融合（含磁力計）"
+                HeadingSource.Mode.ACCEL_MAG -> "加速度計＋磁力計"
+                else -> "無磁力計"
+            }
+        ).append('\n')
+        val h = engine.latestHeading
+        if (h != null) {
+            val deg = HeadingSolver.headingDeg(h.vehicle) + settings.declinationDeg
+            sb.append("航向：").append(fmt(HeadingSolver.normalize(deg), 1)).append("° ")
+                .append(HeadingSolver.direction(deg))
+                .append("（磁偏角 ").append(fmt(settings.declinationDeg, 1)).append("°）\n")
+            sb.append("磁力計精度：").append(
+                when (h.magAccuracy) {
+                    SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> "高"
+                    SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> "中"
+                    SensorManager.SENSOR_STATUS_ACCURACY_LOW -> "低（請以 8 字形晃動手機校正）"
+                    else -> "不可靠（請以 8 字形晃動手機校正）"
+                }
+            ).append('\n')
         }
 
         sb.append('\n')

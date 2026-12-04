@@ -15,6 +15,16 @@ class Palette(
     val readoutText: Int,
     /** 儀表殼調暗比例（0 = 不調暗）。 */
     val caseDim: Float,
+    /** 開關按鈕：面板底色、邊框、亮燈、熄燈文字。 */
+    val panelFace: Int,
+    val panelBorder: Int,
+    val led: Int,
+    val offText: Int,
+    /** 羅盤「北」的顏色。 */
+    val north: Int,
+    /** 離心力圓圈：無離心力時的顏色（淡灰）與離心力大時的顏色（亮綠）。 */
+    val gRingIdle: Int,
+    val gRing: Int,
 )
 
 object Palettes {
@@ -25,6 +35,9 @@ object Palettes {
         line = 0xFFFFFFFF.toInt(), symbol = 0xFFFFC400.toInt(), outline = 0xFF1A1A1A.toInt(),
         readoutBg = 0xD9000000.toInt(), readoutText = 0xFFFFFFFF.toInt(),
         caseDim = 0f,
+        panelFace = 0xFF2A2E35.toInt(), panelBorder = 0xFF4A505A.toInt(),
+        led = 0xFF00E676.toInt(), offText = 0xFF8A8F98.toInt(), north = 0xFFFF5252.toInt(),
+        gRingIdle = 0xFFC8CCD2.toInt(), gRing = 0xFF00E676.toInt(),
     )
 
     val NIGHT_BLUE = Palette(
@@ -34,6 +47,9 @@ object Palettes {
         line = 0xFF9AA6B2.toInt(), symbol = 0xFFB38900.toInt(), outline = 0xFF000000.toInt(),
         readoutBg = 0xE6000000.toInt(), readoutText = 0xFF9AA6B2.toInt(),
         caseDim = 0.6f,
+        panelFace = 0xFF15171B.toInt(), panelBorder = 0xFF2A2E35.toInt(),
+        led = 0xFF2E9E5B.toInt(), offText = 0xFF4F555E.toInt(), north = 0xFFB34747.toInt(),
+        gRingIdle = 0xFF5A6068.toInt(), gRing = 0xFF2E9E5B.toInt(),
     )
 
     val NIGHT_RED = Palette(
@@ -43,6 +59,9 @@ object Palettes {
         line = 0xFFC0392B.toInt(), symbol = 0xFFE67E22.toInt(), outline = 0xFF000000.toInt(),
         readoutBg = 0xE6000000.toInt(), readoutText = 0xFFC0392B.toInt(),
         caseDim = 0.6f,
+        panelFace = 0xFF140A0A.toInt(), panelBorder = 0xFF2A1414.toInt(),
+        led = 0xFFE67E22.toInt(), offText = 0xFF5A2A2A.toInt(), north = 0xFFE74C3C.toInt(),
+        gRingIdle = 0xFF4A3434.toInt(), gRing = 0xFFE67E22.toInt(),
     )
 
     val ALL = arrayOf(DAY, NIGHT_BLUE, NIGHT_RED)

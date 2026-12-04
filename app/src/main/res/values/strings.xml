@@ -17,6 +17,8 @@
     <string name="zero_demo">演示模式不需要歸零</string>
     <string name="calibration_mismatch">畫面方向和歸零時不同，歸零暫時失效，請重新歸零</string>
     <string name="calibration_cleared">已清除歸零</string>
+    <string name="zero_hint">長按「歸零」1 秒，以目前姿態為水平</string>
+    <string name="compass_unavailable">這支手機沒有磁力計，無法顯示羅盤</string>
     <string name="source_fallback">指定的姿態來源這支手機沒有，改用：%1$s</string>
     <string name="no_attitude_sensor">這支手機沒有可用的姿態感測器，改用演示模式</string>
 
