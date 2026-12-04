@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">模擬姿態儀</string>
+    <string name="settings_title">設定</string>
+    <string name="diagnostics_title">診斷</string>
+    <string name="gear_description">開啟設定</string>
+
+    <string name="disclaimer_title">使用前請注意</string>
+    <string name="disclaimer_text">本 App 以手機感測器模擬飛機姿態儀，僅供娛樂、教學與模擬使用，不可作為飛航或行車導航依據。\n\n載具加速、過彎時，感測器讀值會受影響而產生誤差（真實的陀螺姿態儀也有類似的轉彎誤差）。\n\n駕駛時請勿操作手機。</string>
+    <string name="disclaimer_ok">我了解</string>
+
+    <string name="hint_calibrate">固定好手機後，長按儀表 1 秒歸零</string>
+    <string name="zeroed">已歸零</string>
+    <string name="zeroed_moving">已歸零（歸零時手機在晃動，建議靜止後重新歸零）</string>
+    <string name="zero_rejected">無法歸零：螢幕的左右方向太接近垂直，請確認畫面方向設定與手機擺放方向一致</string>
+    <string name="zero_no_data">尚未收到感測器資料，無法歸零</string>
+    <string name="zero_demo">演示模式不需要歸零</string>
+    <string name="calibration_mismatch">畫面方向和歸零時不同，歸零暫時失效，請重新歸零</string>
+    <string name="calibration_cleared">已清除歸零</string>
+    <string name="source_fallback">指定的姿態來源這支手機沒有，改用：%1$s</string>
+    <string name="no_attitude_sensor">這支手機沒有可用的姿態感測器，改用演示模式</string>
+
+    <string name="about_summary">原創的模擬姿態儀。僅供娛樂、教學與模擬，不可作為飛航或行車導航依據。版本 %1$s</string>
+</resources>

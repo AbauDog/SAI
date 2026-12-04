@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" width="400" height="440" font-family="sans-serif">
+  <!-- 模擬姿態儀 SAI 版面示意（原創樣式）。狀態：R +10°（右滾轉）、P −5°（機頭朝下） -->
+  <!-- 尺寸：中心 (200,200)、窗半徑 R = 170、每度俯仰 ppd = R/25 = 6.8 px -->
+  <defs>
+    <linearGradient id="case" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A3F47"/><stop offset="1" stop-color="#1B1E23"/>
+    </linearGradient>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200">
+      <stop offset="0" stop-color="#1E5FB8"/><stop offset="1" stop-color="#6FB2EE"/>
+    </linearGradient>
+    <linearGradient id="ground" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="0" y2="400">
+      <stop offset="0" stop-color="#B06A2C"/><stop offset="1" stop-color="#6E3D15"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="200" cy="200" r="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0.88" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/>
+    </radialGradient>
+    <clipPath id="win"><circle cx="200" cy="200" r="170"/></clipPath>
+    <clipPath id="ladder"><circle cx="200" cy="200" r="122"/></clipPath>
+    <g id="screw">
+      <circle r="10" fill="#8A8F98" stroke="#222" stroke-width="1.5"/>
+      <line x1="-6" y1="-6" x2="6" y2="6" stroke="#333" stroke-width="2.5"/>
+    </g>
+  </defs>
+
+  <!-- L1 殼 -->
+  <rect x="0" y="0" width="400" height="440" fill="#000"/>
+  <rect x="4" y="4" width="392" height="392" rx="24" fill="url(#case)"/>
+  <use href="#screw" x="30" y="30"/><use href="#screw" x="370" y="30"/>
+  <use href="#screw" x="30" y="370"/><use href="#screw" x="370" y="370"/>
+  <circle cx="200" cy="200" r="179" fill="#0C0D10"/>
+
+  <g clip-path="url(#win)">
+    <g transform="rotate(-10 200 200)">
+      <!-- L2 天空／地面＋地平線（平移 pitch × ppd = −5 × 6.8 = −34） -->
+      <g transform="translate(0 -34)">
+        <rect x="-300" y="-600" width="1000" height="800" fill="url(#sky)"/>
+        <rect x="-300" y="200" width="1000" height="800" fill="url(#ground)"/>
+        <line x1="-300" y1="200" x2="700" y2="200" stroke="#FFF" stroke-width="2.5"/>
+      </g>
+      <!-- L2 俯仰梯（裁切在 0.72R） -->
+      <g clip-path="url(#ladder)">
+        <g transform="translate(0 -34)" stroke="#FFF" stroke-width="2" fill="#FFF" font-size="12" text-anchor="middle">
+          <line x1="183" y1="183" x2="217" y2="183"/>
+          <line x1="166" y1="166" x2="234" y2="166"/>
+          <line x1="183" y1="149" x2="217" y2="149"/>
+          <line x1="132" y1="132" x2="268" y2="132"/><text x="118" y="136" stroke="none">10</text><text x="282" y="136" stroke="none">10</text>
+          <line x1="183" y1="115" x2="217" y2="115"/>
+          <line x1="166" y1="98" x2="234" y2="98"/>
+          <line x1="132" y1="64" x2="268" y2="64"/><text x="118" y="68" stroke="none">20</text><text x="282" y="68" stroke="none">20</text>
+          <line x1="183" y1="217" x2="217" y2="217"/>
+          <line x1="166" y1="234" x2="234" y2="234"/>
+          <line x1="183" y1="251" x2="217" y2="251"/>
+          <line x1="132" y1="268" x2="268" y2="268"/><text x="118" y="272" stroke="none">10</text><text x="282" y="272" stroke="none">10</text>
+          <line x1="183" y1="285" x2="217" y2="285"/>
+          <line x1="166" y1="302" x2="234" y2="302"/>
+          <line x1="132" y1="336" x2="268" y2="336"/><text x="118" y="340" stroke="none">20</text><text x="282" y="340" stroke="none">20</text>
+        </g>
+      </g>
+      <!-- L3 滾轉刻度弧（樣式 B：只旋轉，不平移） -->
+      <g stroke="#FFF" stroke-width="2.5" fill="none">
+        <line x1="200" y1="30" x2="200" y2="40" transform="rotate(10 200 200)"/>
+        <line x1="200" y1="30" x2="200" y2="40" transform="rotate(-10 200 200)"/>
+        <line x1="200" y1="30" x2="200" y2="40" transform="rotate(20 200 200)"/>
+        <line x1="200" y1="30" x2="200" y2="40" transform="rotate(-20 200 200)"/>
+        <line x1="200" y1="30" x2="200" y2="49" transform="rotate(30 200 200)"/>
+        <line x1="200" y1="30" x2="200" y2="49" transform="rotate(-30 200 200)"/>
+        <line x1="200" y1="30" x2="200" y2="49" transform="rotate(60 200 200)"/>
+        <line x1="200" y1="30" x2="200" y2="49" transform="rotate(-60 200 200)"/>
+        <path d="M 195 31 L 205 31 L 200 41 Z" fill="#FFF" stroke="none" transform="rotate(45 200 200)"/>
+        <path d="M 195 31 L 205 31 L 200 41 Z" fill="#FFF" stroke="none" transform="rotate(-45 200 200)"/>
+        <path d="M 191 31 L 209 31 L 200 46 Z" stroke-width="2"/>
+      </g>
+      <g fill="#FFF" font-size="11" text-anchor="middle">
+        <text x="200" y="71" transform="rotate(30 200 200)">30</text>
+        <text x="200" y="71" transform="rotate(-30 200 200)">30</text>
+        <text x="200" y="71" transform="rotate(60 200 200)">60</text>
+        <text x="200" y="71" transform="rotate(-60 200 200)">60</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- L4 固定滾轉指標（樣式 B） -->
+  <path d="M 200 48 L 191 63 L 209 63 Z" fill="#FFC400" stroke="#1A1A1A" stroke-width="1.5"/>
+  <!-- L5 玻璃陰影 -->
+  <circle cx="200" cy="200" r="170" fill="url(#glass)"/>
+  <!-- L6 飛機符號 -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 107 200 H 169 L 183 214 M 293 200 H 231 L 217 214" stroke="#1A1A1A" stroke-width="10"/>
+    <path d="M 107 200 H 169 L 183 214 M 293 200 H 231 L 217 214" stroke="#FFC400" stroke-width="6"/>
+    <circle cx="200" cy="200" r="5" fill="#FFC400" stroke="#1A1A1A" stroke-width="2"/>
+  </g>
+  <!-- L7 讀數框 -->
+  <rect x="119" y="308" width="162" height="29" rx="4" fill="#000" fill-opacity="0.85" stroke="#555"/>
+  <text x="200" y="328" fill="#FFF" font-family="monospace" font-size="14" text-anchor="middle">R:+10.0° P:-5.0°</text>
+
+  <!-- 圖說（不屬於畫面） -->
+  <text x="200" y="424" fill="#AAA" font-size="13" text-anchor="middle">示意：右滾轉 10°（世界逆時針轉）、機頭朝下 5°（地平線上移）</text>
+</svg>

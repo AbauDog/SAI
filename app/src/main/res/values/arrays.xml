@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="display_mode_entries">
+        <item>自動（依環境光）</item>
+        <item>日間</item>
+        <item>夜間</item>
+    </string-array>
+    <string-array name="display_mode_values">
+        <item>auto</item>
+        <item>day</item>
+        <item>night</item>
+    </string-array>
+
+    <string-array name="night_palette_entries">
+        <item>暗藍</item>
+        <item>紅光（保護夜視力）</item>
+    </string-array>
+    <string-array name="night_palette_values">
+        <item>blue</item>
+        <item>red</item>
+    </string-array>
+
+    <string-array name="orientation_entries">
+        <item>直式（鎖定）</item>
+        <item>橫式（鎖定，左右自動）</item>
+        <item>跟隨系統</item>
+    </string-array>
+    <string-array name="orientation_values">
+        <item>portrait</item>
+        <item>landscape</item>
+        <item>system</item>
+    </string-array>
+
+    <string-array name="roll_scale_entries">
+        <item>刻度隨天空轉，指標固定在上</item>
+        <item>刻度固定，指標隨天空轉</item>
+    </string-array>
+    <string-array name="roll_scale_values">
+        <item>sky</item>
+        <item>case</item>
+    </string-array>
+
+    <string-array name="smoothing_entries">
+        <item>關閉</item>
+        <item>低（0.05 秒）</item>
+        <item>中（0.10 秒）</item>
+        <item>高（0.20 秒）</item>
+    </string-array>
+    <string-array name="smoothing_values">
+        <item>off</item>
+        <item>low</item>
+        <item>mid</item>
+        <item>high</item>
+    </string-array>
+
+    <string-array name="source_entries">
+        <item>自動</item>
+        <item>系統融合（陀螺儀＋加速度計）</item>
+        <item>自建融合（抗加速度）</item>
+        <item>系統融合（含磁力計）</item>
+        <item>僅加速度計</item>
+        <item>演示模式（不讀感測器）</item>
+    </string-array>
+    <string-array name="source_values">
+        <item>auto</item>
+        <item>game_rv</item>
+        <item>mahony</item>
+        <item>rotation_vector</item>
+        <item>accel</item>
+        <item>demo</item>
+    </string-array>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 儀表主畫面：全黑、無標題列 -->
+    <style name="Theme.SAI.Instrument" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorBackground">@android:color/black</item>
+        <item name="colorPrimary">@color/sai_primary</item>
+        <item name="colorPrimaryDark">@android:color/black</item>
+        <item name="colorAccent">@color/sai_accent</item>
+    </style>
+
+    <!-- 設定、診斷頁：深色、有標題列 -->
+    <style name="Theme.SAI.Settings" parent="Theme.AppCompat">
+        <item name="colorPrimary">@color/sai_primary</item>
+        <item name="colorPrimaryDark">@color/sai_primary_dark</item>
+        <item name="colorAccent">@color/sai_accent</item>
+    </style>
+</resources>

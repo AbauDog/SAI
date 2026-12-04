@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App 圖示（Android 8 以下）：原創簡化姿態儀 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#2A2E35"
+        android:pathData="M8,2h32a6,6 0 0,1 6,6v32a6,6 0 0,1 -6,6h-32a6,6 0 0,1 -6,-6v-32a6,6 0 0,1 6,-6z" />
+    <group>
+        <clip-path android:pathData="M7,24a17,17 0 1,0 34,0a17,17 0 1,0 -34,0z" />
+        <group
+            android:pivotX="24"
+            android:pivotY="24"
+            android:rotation="-12">
+            <path android:fillColor="#3C8FE0" android:pathData="M-10,-10h68v36h-68z" />
+            <path android:fillColor="#A8642A" android:pathData="M-10,26h68v32h-68z" />
+            <path
+                android:pathData="M-10,26h68"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="1.2" />
+        </group>
+    </group>
+    <path
+        android:pathData="M7,24a17,17 0 1,0 34,0a17,17 0 1,0 -34,0z"
+        android:strokeColor="#0C0D10"
+        android:strokeWidth="1.5" />
+    <path android:fillColor="#FFC400" android:pathData="M24,9.5l-1.8,3h3.6z" />
+    <path
+        android:pathData="M11,25h9l2,2.5M37,25h-9l-2,2.5"
+        android:strokeColor="#FFC400"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.2" />
+    <path
+        android:fillColor="#FFC400"
+        android:pathData="M23,25a1,1 0 1,0 2,0a1,1 0 1,0 -2,0z" />
+</vector>

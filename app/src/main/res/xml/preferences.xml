@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="歸零">
+        <Preference
+            android:selectable="false"
+            android:summary="固定好手機後，回到儀表畫面長按 1 秒即以目前姿態為水平。"
+            android:title="如何歸零" />
+        <Preference
+            android:key="clear_calibration"
+            android:summary="回到預設：手機平放、螢幕朝上、頂端朝前為水平"
+            android:title="清除歸零" />
+        <SeekBarPreference
+            android:defaultValue="0"
+            android:key="pitch_trim"
+            android:max="20"
+            android:summary="每格 0.5°，正值讓顯示的俯仰變大"
+            android:title="俯仰微調"
+            app:min="-20"
+            app:showSeekBarValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="儀表">
+        <ListPreference
+            android:defaultValue="portrait"
+            android:entries="@array/orientation_entries"
+            android:entryValues="@array/orientation_values"
+            android:key="orientation"
+            android:title="畫面方向"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="sky"
+            android:entries="@array/roll_scale_entries"
+            android:entryValues="@array/roll_scale_values"
+            android:key="roll_scale_style"
+            android:title="滾轉刻度樣式"
+            app:useSimpleSummaryProvider="true" />
+        <SeekBarPreference
+            android:defaultValue="10"
+            android:key="pitch_scale"
+            android:max="15"
+            android:summary="10 = 中心到窗邊 25°；數字越大，俯仰梯越疏"
+            android:title="俯仰比例尺"
+            app:min="7"
+            app:showSeekBarValue="true" />
+        <ListPreference
+            android:defaultValue="mid"
+            android:entries="@array/smoothing_entries"
+            android:entryValues="@array/smoothing_values"
+            android:key="smoothing"
+            android:title="平滑程度"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="show_readout"
+            android:summary="儀表上點兩下也可切換"
+            android:title="顯示數字讀數" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="亮度與夜間模式">
+        <ListPreference
+            android:defaultValue="auto"
+            android:entries="@array/display_mode_entries"
+            android:entryValues="@array/display_mode_values"
+            android:key="display_mode"
+            android:title="顯示模式"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="blue"
+            android:entries="@array/night_palette_entries"
+            android:entryValues="@array/night_palette_values"
+            android:key="night_palette"
+            android:title="夜間色調"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="brightness_follow_light"
+            android:summary="依環境光自動調整本 App 的螢幕亮度"
+            android:title="亮度跟著環境光" />
+        <SeekBarPreference
+            android:defaultValue="60"
+            android:key="brightness_manual"
+            android:max="100"
+            android:summary="關閉「亮度跟著環境光」或沒有光線感應器時使用（%）"
+            android:title="固定亮度"
+            app:min="1"
+            app:showSeekBarValue="true" />
+        <SeekBarPreference
+            android:defaultValue="0"
+            android:key="brightness_offset"
+            android:max="4"
+            android:summary="每格 0.5 級（+1 級 = 亮度 ×2）；手機架擋住感應器時調整"
+            android:title="亮度偏移"
+            app:min="-4"
+            app:showSeekBarValue="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="super_dim"
+            android:summary="夜間時再蓋一層半透明黑色（螢幕最低亮度仍太亮時）"
+            android:title="超暗模式" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="姿態來源">
+        <ListPreference
+            android:defaultValue="auto"
+            android:entries="@array/source_entries"
+            android:entryValues="@array/source_values"
+            android:key="source"
+            android:title="姿態來源"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="fastest_rate"
+            android:summary="提高感測器取樣頻率（較耗電）"
+            android:title="最高取樣頻率" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="進階">
+        <EditTextPreference
+            android:defaultValue="8"
+            android:key="night_threshold"
+            android:title="夜間門檻（lux）"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:defaultValue="25"
+            android:key="day_threshold"
+            android:title="日間門檻（lux）"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:defaultValue="0.15"
+            android:key="mahony_kp"
+            android:title="自建融合 Kp(比例增益)"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:defaultValue="0.02"
+            android:key="mahony_ki"
+            android:title="自建融合 Ki(積分增益)"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="fps30"
+            android:summary="畫面更新降為每秒 30 張"
+            android:title="省電 30 FPS(每秒影格數)" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="show_fps"
+            android:title="顯示 FPS 與繪製時間" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="pixel_shift"
+            android:summary="每分鐘把畫面微移 1–2 像素，減少 OLED(有機發光) 螢幕烙印"
+            android:title="畫面微移" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="其他">
+        <Preference
+            android:key="diagnostics"
+            android:summary="感測器清單、目前來源、原始數值、光照值"
+            android:title="診斷" />
+        <Preference
+            android:key="about"
+            android:selectable="false"
+            android:title="關於" />
+    </PreferenceCategory>
+</PreferenceScreen>
